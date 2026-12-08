@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دریافت کانفیگ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap">
+<style>
+:root{--ink:#0e1b2c;--paper:#f2f5f8;--card:#fff;--line:#d9e1e8;--accent:#14a898;--accent-d:#0d7f73;--warn:#b8741a;--muted:#5b6b7b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.8}
+header{background:var(--ink);color:#fff;padding:32px 20px 40px}
+.wrap{max-width:560px;margin:0 auto}
+h1{margin:0 0 6px;font-size:28px;font-weight:800}
+header p{margin:0;color:#b9c7d6;font-size:15px}
+main{max-width:560px;margin:-22px auto 40px;padding:0 16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.lbl{font-size:13.5px;color:var(--muted);margin:0 2px 4px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:5px 14px;font:600 14px Vazirmatn,Tahoma,sans-serif;cursor:pointer;color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.get{display:block;width:100%;border:0;border-radius:12px;background:var(--accent);color:#fff;font:800 20px Vazirmatn,Tahoma,sans-serif;padding:16px;cursor:pointer}
+.get:hover{background:var(--accent-d)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.note{font-size:13.5px;color:var(--muted);margin:12px 2px 0}
+.dns{direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break:break-all}
+.warn{background:#fff6e8;border:1px solid #f0d3a2;color:var(--warn);border-radius:10px;padding:10px 12px;font-size:13.5px;margin-bottom:14px}
+.list{margin-top:16px;display:grid;gap:10px}
+.cfg{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.addr{direction:ltr;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;font-weight:600}
+.tag{font-size:11.5px;font-weight:600;border-radius:6px;padding:0 6px;margin-inline-start:6px;background:#e3f4f1;color:var(--accent-d);font-family:Vazirmatn,Tahoma,sans-serif}
+.tag.plain{background:#fff0d9;color:var(--warn)}
+.btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.btn{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:6px 12px;font:600 13.5px Vazirmatn,Tahoma,sans-serif;cursor:pointer;color:var(--ink)}
+.btn.ok{background:var(--accent);color:#fff;border-color:var(--accent)}
+.qr{text-align:center;margin-top:10px}
+.qr img{width:200px;height:200px;image-rendering:pixelated}
+.all{margin-top:12px;width:100%}
+.steps{margin:22px 4px 0;padding:0 18px;font-size:14.5px;color:var(--muted)}
+.steps b{color:var(--ink)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>دریافت کانفیگ</h1>
+<p>اپراتور و پورت را انتخاب کنید و کانفیگ بگیرید.</p>
+</div></header>
+
+<main>
+<div class="panel">
+<div id="warn" class="warn" hidden>اطلاعات سرور هنوز وارد نشده. بالای کد، بخش CONFIG را پر کنید.</div>
+<p class="lbl">اپراتور</p>
+<div class="chips" id="ops"></div>
+<p class="lbl">پورت</p>
+<div class="chips" id="ports"></div>
+<button class="get" id="get">دریافت کانفیگ</button>
+<p class="note">DNS این اپراتور داخل «JSON + DNS» قرار می‌گیرد:</p>
+<p class="note dns" id="dnsNote"></p>
+<p class="note">لینک عادی (کپی) DNS ندارد. برای DNS، «JSON + DNS» را کپی کنید و در برنامه با <b>Import custom config from clipboard</b> وارد کنید. اگر یکی وصل نشد، کانفیگ بعدی را امتحان کنید.</p>
+<div class="list" id="list"></div>
+<button class="btn all" id="copyAll" hidden>کپی همه کانفیگ‌ها</button>
+</div>
+
+<ol class="steps">
+<li>یکی از برنامه‌های <b>v2rayNG</b> (اندروید) یا <b>Streisand / V2Box</b> (آیفون) را نصب کنید.</li>
+<li>روی «کپی» بزنید، در برنامه گزینه <b>Import config from clipboard</b> را انتخاب کنید.</li>
+<li>کانفیگ را انتخاب و وصل شوید. پورت‌های «بدون TLS» (۸۰ و ۸۰۸۰) ممکن است روی بعضی خطوط کار نکنند.</li>
+</ol>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+/* ============ فقط این بخش را ویرایش کنید ============ */
+const CONFIG = {
+  uuid:   "995b0dd8-881a-43a8-99f0-416085e73bd0",
+  domain: "hesabyar-app.esf031.workers.dev",
+  path:   "/ws",
+  name:   "Hesabyar",
+  goodIps: ["104.25.56.41"],   // آی‌پی‌هایی که روی خط شما وصل شد (بیشتر اضافه کنید)
+  spread:  24,                 // همسایه‌ها از همین بلوک انتخاب می‌شوند (24 = /24 ؛ کمتر = وسیع‌تر)
+  count:   6,
+  doh:     ["https://8.8.8.8/dns-query","https://9.9.9.9/dns-query"]  // DNS امن، همیشه اول
+};
+/* =================================================== */
+
+// DNSهای عمومی هر اپراتور (DNSهای داخلی شبکه مثل 10.10.x.x فقط در تنظیمات خود گوشی/مودم کاربرد دارند)
+const OPS = {
+  all: {label:"همه",       tag:"All",      dns:["77.88.8.8","208.67.222.222","9.9.9.9"]},
+  mci: {label:"همراه اول", tag:"MCI",      dns:["77.88.8.8","80.80.80.80","217.218.26.78","195.46.39.39","8.26.56.26"]},
+  mtn: {label:"ایرانسل",   tag:"Irancell", dns:["77.88.8.8","77.88.8.1","8.8.8.8","208.67.222.222","208.67.220.220","5.160.12.98"]},
+  rtl: {label:"رایتل",     tag:"Rightel",  dns:["208.67.220.220","208.67.222.222","77.88.8.8","77.88.8.1","9.9.9.9"]},
+  tci: {label:"مخابرات",   tag:"TCI",      dns:["77.88.8.8","208.67.222.222","9.9.9.9","217.218.127.127","217.218.155.155"]}
+};
+
+// بازه‌های آی‌پی رسمی Cloudflare (cloudflare.com/ips)
+const RANGES = ["173.245.48.0/20","103.21.244.0/22","103.22.200.0/22","103.31.4.0/22","141.101.64.0/18","108.162.192.0/18","190.93.240.0/20","188.114.96.0/20","197.234.240.0/22","198.41.128.0/17","162.158.0.0/15","104.16.0.0/13","104.24.0.0/14","172.64.0.0/13","131.0.72.0/22"];
+
+// پورت‌های Cloudflare: TLS و بدون TLS
+const PLAIN_PORTS = [80,8080,8880,2052,2082,2086,2095];
+const AUTO_PORTS  = [443,443,443,8443,2053,2083,2087,2096,80,8080];
+const PORT_MODES  = [["auto","خودکار"],["443","443"],["8443","8443"],["80","80 (بدون TLS)"],["8080","8080 (بدون TLS)"]];
+const isTls = p => PLAIN_PORTS.indexOf(p) < 0;
+
+let op = "all", portMode = "auto", current = [];
+const pick = a => a[Math.floor(Math.random()*a.length)];
+
+function ipToInt(ip){ const p=ip.split(".").map(Number); return ((p[0]<<24)|(p[1]<<16)|(p[2]<<8)|p[3])>>>0; }
+function intToIp(n){ return [n>>>24,(n>>>16)&255,(n>>>8)&255,n&255].join("."); }
+function inBlock(base, prefix){
+  const size = Math.pow(2, 32-prefix);
+  const start = Math.floor(base/size)*size;
+  return intToIp(start + 1 + Math.floor(Math.random()*(size-2)));
+}
+function randomIp(){
+  if(CONFIG.goodIps && CONFIG.goodIps.length) return inBlock(ipToInt(pick(CONFIG.goodIps)), CONFIG.spread||24);
+  const [ip,len] = pick(RANGES).split("/");
+  return inBlock(ipToInt(ip), Number(len));
+}
+function pickPort(){ return portMode==="auto" ? pick(AUTO_PORTS) : Number(portMode); }
+
+function makeLink(ip, port){
+  const d = CONFIG.domain, tls = isTls(port);
+  let q = "encryption=none&security="+(tls?"tls&sni="+d+"&alpn=http%2F1.1&fp=chrome":"none")+"&type=ws&host="+d+"&path="+encodeURIComponent(CONFIG.path);
+  const name = CONFIG.name+"-"+OPS[op].tag+"-"+ip+":"+port;
+  return {ip, port, tls, link:"vless://"+CONFIG.uuid+"@"+ip+":"+port+"?"+q+"#"+encodeURIComponent(name)};
+}
+
+function dnsList(){ return CONFIG.doh.concat(OPS[op].dns); }
+
+function makeJson(c){
+  const d = CONFIG.domain;
+  const stream = {network:"ws", security: c.tls?"tls":"none", wsSettings:{path:CONFIG.path, headers:{Host:d}}};
+  if(c.tls) stream.tlsSettings = {serverName:d, fingerprint:"chrome", alpn:["http/1.1"]};
+  return JSON.stringify({
+    log:{loglevel:"warning"},
+    dns:{servers:dnsList(), queryStrategy:"UseIPv4"},
+    inbounds:[
+      {tag:"socks",listen:"127.0.0.1",port:10808,protocol:"socks",settings:{udp:true},sniffing:{enabled:true,destOverride:["http","tls"]}},
+      {tag:"http",listen:"127.0.0.1",port:10809,protocol:"http"}
+    ],
+    outbounds:[
+      {tag:"proxy",protocol:"vless",settings:{vnext:[{address:c.ip,port:c.port,users:[{id:CONFIG.uuid,encryption:"none"}]}]},streamSettings:stream},
+      {tag:"direct",protocol:"freedom"}
+    ]
+  },null,2);
+}
+
+async function copy(text, btn){
+  try{ await navigator.clipboard.writeText(text); }
+  catch(e){
+    const t=document.createElement("textarea"); t.value=text; document.body.appendChild(t); t.select();
+    try{document.execCommand("copy");}catch(_){}
+    t.remove();
+  }
+  const old=btn.textContent; btn.textContent="کپی شد"; btn.classList.add("ok");
+  setTimeout(()=>{btn.textContent=old; btn.classList.remove("ok");},1400);
+}
+
+const list = document.getElementById("list");
+const copyAll = document.getElementById("copyAll");
+
+function chips(id, items, getter, setter){
+  const box = document.getElementById(id); box.innerHTML = "";
+  items.forEach(([key,label])=>{
+    const b = document.createElement("button"); b.className="chip"; b.textContent=label;
+    b.setAttribute("aria-pressed", String(getter()===key));
+    b.onclick = ()=>{ setter(key); drawChips(); if(current.length) render(); };
+    box.append(b);
+  });
+}
+function drawChips(){
+  chips("ops", Object.keys(OPS).map(k=>[k,OPS[k].label]), ()=>op, k=>{op=k;});
+  chips("ports", PORT_MODES, ()=>portMode, k=>{portMode=k;});
+  document.getElementById("dnsNote").textContent = dnsList().join("  ");
+}
+
+function render(){
+  const firstPort = portMode==="auto" ? 443 : Number(portMode);
+  current = (CONFIG.goodIps||[]).slice(0, CONFIG.count).map(ip=>makeLink(ip, firstPort));
+  const seen = new Set(current.map(c=>c.ip+":"+c.port));
+  let guard = 0;
+  while(current.length < CONFIG.count && guard++ < 300){
+    const c = makeLink(randomIp(), pickPort());
+    const k = c.ip+":"+c.port;
+    if(!seen.has(k)){ seen.add(k); current.push(c); }
+  }
+  list.innerHTML = "";
+  current.forEach(c=>{
+    const box = document.createElement("div"); box.className="cfg";
+    const row = document.createElement("div"); row.className="row";
+    const addr = document.createElement("span"); addr.className="addr"; addr.textContent=c.ip+":"+c.port;
+    const tag = document.createElement("span"); tag.className="tag"+(c.tls?"":" plain"); tag.textContent=c.tls?"TLS":"بدون TLS";
+    addr.append(tag);
+    const btns = document.createElement("div"); btns.className="btns";
+    const b1 = document.createElement("button"); b1.className="btn"; b1.textContent="کپی";
+    b1.onclick = ()=>copy(c.link,b1);
+    const b2 = document.createElement("button"); b2.className="btn"; b2.textContent="QR";
+    const qr = document.createElement("div"); qr.className="qr"; qr.hidden=true;
+    b2.onclick = ()=>{
+      if(!qr.innerHTML){
+        try{ const q=qrcode(0,"L"); q.addData(c.link); q.make(); qr.innerHTML=q.createImgTag(4,8); }
+        catch(e){ qr.textContent="ساخت QR ممکن نشد. از دکمه کپی استفاده کنید."; }
+      }
+      qr.hidden=!qr.hidden;
+    };
+    const b3 = document.createElement("button"); b3.className="btn"; b3.textContent="JSON + DNS";
+    b3.onclick = ()=>copy(makeJson(c),b3);
+    btns.append(b1,b2,b3); row.append(addr,btns); box.append(row,qr); list.append(box);
+  });
+  copyAll.hidden = false;
+}
+
+document.getElementById("get").onclick = render;
+copyAll.onclick = ()=>copy(current.map(c=>c.link).join("\n"), copyAll);
+if(CONFIG.uuid.startsWith("PUT-") || CONFIG.domain.startsWith("your-")) document.getElementById("warn").hidden=false;
+drawChips();
+</script>
+</body>
+</html>
